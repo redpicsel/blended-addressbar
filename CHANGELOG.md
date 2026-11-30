@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.37 - 2026-11-30
+
+- Reuse cached page colors across URLs in the same first path segment, or fall back to the most recently used color from the same origin. Fresh page colors replace these temporary colors, and a cached color now applies right away on tab switch. Ported from upstream kkugot/blended-addressbar 1.8.0 (`b34745c`); upstream's 1.7.28 text-contrast fix was already covered here by 1.7.28.
+
 ## 1.7.36 - 2026-11-23
 
 - Keep Better Find Bar (`ff-better-findbar`) clear of the addressbar when it is set to the top. It is fixed 15px from the window's top, so the dual-toolbar addressbar row covered it. Those 15px now count from the selected page's top edge (`--blended-addressbar-page-top`), and in split view from below the pane's address field. The hidden bar still slides out of view, and the native find bar is unaffected.

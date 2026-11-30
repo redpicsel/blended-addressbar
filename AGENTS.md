@@ -34,7 +34,7 @@ Do not register `frame.js`, helper scripts, or imported styles as new manifest e
 
 - Update header background and foreground together. Preserve readable contrast during loading and tab switches.
 - Keep exact tab and page colors in memory only. Do not add cross-session color persistence.
-- Keep the bounded page cache keyed by origin and pathname. Preserve its least-recently-used behavior.
+- Keep the bounded page cache keyed by origin and first path segment for HTTP(S) and by full path for local files, with the most recent same-origin entry as its fallback. Colors borrowed from a different page stay replaceable host-cache candidates. Preserve its least-recently-used behavior.
 - Keep active-tab updates coalesced through `requestAnimationFrame` with the timeout fallback.
 - Do not restore repeated loading polls or scroll-driven color sampling.
 - Keep the persistent frame sampler as the main dynamic page signal.
