@@ -64,20 +64,74 @@ function countOccurrences(value, needle) {
   return value.split(needle).length - 1;
 }
 
-test('release metadata stays synchronized at version 1.7.37', () => {
+test('Little Zen keeps the native frame and window control placement', () => {
+  const css = read('style.css');
+
+  assert.match(css, /:root:not\(\[zen-single-toolbar="true"\]\):where\(:not\(\[zen-little-window\]\)\)\s*\{/);
+  assert.match(css, /:root\[zen-single-toolbar="true"\]:where\(:not\(\[zen-little-window\]\)\)\s*\{/);
+  assert.match(css, /:where\(:root:not\(\[zen-little-window\]\)\) #tabbrowser-tabbox\s*\{\s*overflow: hidden/);
+  assert.match(css, /:where\(:not\(\[zen-little-window\]\)\)\s+#nav-bar > \.titlebar-buttonbox-container\s*\{\s*position: fixed/);
+  assert.match(read('styles/header-chrome.css'), /:root:not\(\[zen-single-toolbar="true"\]\):where\(:not\(\[zen-little-window\]\)\)\s*\{/);
+  assert.match(read('styles/loadbar.css'), /:root\[inDOMFullscreen="true"\]:where\(:not\(\[zen-little-window\]\)\) #zen-loading-progress-bar/);
+});
+
+test('Little Zen blends the full toolbar and keeps only the idle address draggable', () => {
+  const css = read('styles/header-chrome.css');
+  const littleZen = css.slice(css.indexOf(':root[zen-little-window]:not([zen-little-window-urlbar-only])'));
+  const toolbar = cssRuleBlock(littleZen, '#zen-appcontent-navbar-wrapper');
+  const controls = cssRuleBlock(littleZen, '.titlebar-buttonbox-container');
+  const input = cssRuleBlock(littleZen, '.urlbar-input');
+
+  assert.match(toolbar, /background-color: var\(--zen-tab-header-background/);
+  assert.match(toolbar, /-moz-window-dragging: drag/);
+  assert.match(controls, /--zen-toolbar-element-bg: color-mix\(in srgb, currentColor/);
+  assert.match(input, /position: static/);
+  assert.match(input, /text-align: start/);
+  assert.match(littleZen, /#urlbar:not\(\[focused\], \[breakout-extend\], \[open\]\)\s*\{[^}]*\.urlbar-input\s*\{[^}]*-moz-window-dragging: drag/);
+  assert.match(littleZen, /#urlbar:is\(\[focused\], \[breakout-extend\], \[open\]\),\s*#nav-bar :is\([^)]*toolbarbutton[^)]*\)\s*\{\s*-moz-window-dragging: no-drag/);
+});
+
+test('Little Zen smooths macOS monochrome window controls without a pill background', () => {
+  const css = read('styles/header-chrome.css');
+  assert.doesNotMatch(css, /#nav-bar > \.titlebar-buttonbox-container\s*\{[^}]*background-color:/);
+  assert.match(css, /@media \(-moz-platform: macos\) and -moz-pref\("zen.widget.mac.mono-window-controls"\)[\s\S]*?calc\(var\(--zen-traffic-light-size\) - 0\.5px\)[\s\S]*?calc\(var\(--zen-traffic-light-size\) \+ 0\.5px\)/);
+  assert.match(css, /&\[zen-has-hover="true"\]\s*\{\s*background-image: none !important/);
+});
+
+test('Little Zen outlines the idle address and its icons like the workspace button', () => {
+  const css = read('styles/header-chrome.css');
+  const littleZen = css.slice(css.indexOf(':root[zen-little-window]:not([zen-little-window-urlbar-only])'));
+  const idle = littleZen.slice(
+    littleZen.indexOf('#urlbar:not([focused], [breakout-extend], [open]) {'),
+    littleZen.indexOf('#urlbar:is([focused], [breakout-extend], [open]),')
+  );
+  const idleBackground = cssRuleBlock(idle, '> .urlbar-background');
+  assert.match(idleBackground, /border: 1px solid color-mix\(in srgb, var\(--toolbox-textcolor, currentColor\) 10%, transparent\) !important/);
+  assert.match(idleBackground, /border-radius: var\(--zen-border-radius-10\)/);
+  assert.match(idleBackground, /height: var\(--blended-addressbar-little-control-height\)/);
+  assert.match(idleBackground, /margin-block: auto !important/);
+
+  const workspaceButton = cssRuleBlock(littleZen, '#zen-little-window-open-in-space');
+  assert.match(workspaceButton, /height: var\(--blended-addressbar-little-control-height\) !important/);
+  assert.match(workspaceButton, /--zen-little-window-open-background: transparent/);
+  assert.match(workspaceButton, /--zen-little-window-open-color: var\(--toolbox-textcolor\)/);
+  assert.match(workspaceButton, /order: 1 !important/);
+});
+
+test('release metadata stays synchronized at version 1.8.7.1', () => {
   const theme = JSON.parse(read('theme.json'));
   const script = read('blended-bar.uc.js');
   const marketplace = read('MARKETPLACE.md');
   const changelog = read('CHANGELOG.md');
 
-  assert.equal(theme.version, '1.7.37');
-  assert.equal(theme.updatedAt, '2026-11-30T03:13:00Z');
+  assert.equal(theme.version, '1.8.7.1');
+  assert.equal(theme.updatedAt, '2026-12-14T03:58:00Z');
   assert.equal(theme.image, 'https://raw.githubusercontent.com/redpicsel/blended-addressbar/main/marketplace-preview.png');
-  assert.match(script, /\/\/ @version\s+1\.7\.37/);
-  assert.match(marketplace, /Version: `1\.7\.37`/);
-  assert.match(marketplace, /"version": "1\.7\.37"/);
-  assert.match(marketplace, /"updatedAt": "2026-11-30T03:13:00Z"/);
-  assert.match(changelog, /## 1\.7\.37 - 2026-11-30/);
+  assert.match(script, /\/\/ @version\s+1\.8\.7\.1/);
+  assert.match(marketplace, /Version: `1\.8\.7\.1`/);
+  assert.match(marketplace, /"version": "1\.8\.7\.1"/);
+  assert.match(marketplace, /"updatedAt": "2026-12-14T03:58:00Z"/);
+  assert.match(changelog, /## 1\.8\.7\.1 - 2026-12-14/);
 });
 
 test('browser window tint bridges page colors through native Zen window theme variables', () => {
@@ -132,8 +186,8 @@ test('browser window tint bridges page colors through native Zen window theme va
   assert.match(css, /#zen-appcontent-wrapper\s*\{[^}]*background-color:\s*var\(--blended-addressbar-frame-background,\s*var\(--zen-main-browser-background\)\)/s);
   assert.match(prefs, /uc\.blended-addressbar\.window-tint\.enabled/);
   assert.match(prefs, /uc\.blended-addressbar\.window-tint\.strength/);
-  assert.match(prefs, /Tint browser window with page colors/);
-  assert.match(prefs, /Window tint strength \(%\)/);
+  assert.match(prefs, /Tint the window with the page color/);
+  assert.match(prefs, /Window tint strength \(0–100%\)/);
   assert.match(prefs, /"defaultValue": "25"/);
   assert.doesNotMatch(prefs, /Custom Page Selector/);
   assert.doesNotMatch(prefs, /uc\.blended-addressbar\.selector-rule/);
@@ -277,7 +331,6 @@ test('switching to a loaded tab paints its exact cached color before refreshing 
   const context = {
     gBrowser: { selectedBrowser: browser },
     themeCache: new WeakMap([[browser, { href, theme }]]),
-    stopSampling() {},
     getBrowserHref: target => target.currentURI.spec,
     isPageThemeEligibleHref: () => true,
     attachPersistentThemeListener() {},
@@ -291,13 +344,11 @@ test('switching to a loaded tab paints its exact cached color before refreshing 
     sampleRenderedTheme: () => events.push('snapshot'),
     getBrowserPageTheme: async () => { events.push('lookup'); return null; },
     scheduleDelayedThemeFallback: () => events.push('deferred'),
-    samplingIntervalMs: 120,
-    samplingEnabled: false,
     DEBUG: false
   };
   const script = read('blended-bar.uc.js');
   vm.createContext(context);
-  vm.runInContext(script.slice(script.indexOf('  async function startSampling('), script.indexOf('  function enterPostLoadSampling(')), context);
+  vm.runInContext(script.slice(script.indexOf('  async function startSampling('), script.indexOf('  async function updateActive(')), context);
 
   await context.startSampling(browser, { keepCachedTheme: true, reason: 'tab-select' });
   assert.ok(events.indexOf('apply:target-cache') >= 0);
@@ -329,6 +380,139 @@ test('navigation color refreshes avoid repeated loading poll work', () => {
   assert.doesNotMatch(script, /setTimeout\(scheduleLoadingThemePollTick/);
   assert.match(script, /function startLoadingThemeTracking\(/);
   assert.match(script, /requestPersistentFrameTheme\(browser,\s*true\);\s*applyHeaderOnlyTheme\(browser,\s*getNeutralHeaderShade\(browser,\s*'loading-unknown'\),\s*'loading-unknown',\s*expectedHref\);/);
+});
+
+test('periodic color checks run only for a settled selected page in the focused window', () => {
+  const browser = { href: 'https://example.com/', webProgress: { isLoadingDocument: false } };
+  const other = { href: 'https://example.org/', webProgress: { isLoadingDocument: false } };
+  const timers = new Map(), checks = [], frameChanges = [];
+  const { STATE_START, STATE_STOP, STATE_IS_WINDOW } = { STATE_START: 1, STATE_STOP: 16, STATE_IS_WINDOW: 0x80000 };
+  const window = {};
+  let nextTimer = 0, enabled = false, focused = true, loading = false;
+  const context = {
+    periodicThemeProbePref: 'uc.blended-addressbar.periodic-theme-probe.enabled',
+    periodicThemeProbeIntervalMs: 2000, periodicThemeProbeDisposed: false, periodicThemeProbeTimer: 0,
+    periodicThemeProbeBrowser: null, periodicThemeLoadingBrowsers: new WeakSet(),
+    gBrowser: { selectedBrowser: browser },
+    chromeDoc: { hidden: false }, window,
+    getServices: () => ({ focus: { activeWindow: focused ? window : null } }),
+    Ci: { nsIWebProgressListener: { STATE_START, STATE_STOP, STATE_IS_WINDOW } },
+    isLittleZen: true,
+    splitAddressbars: { bars: new Map(), update() {} },
+    scheduleActiveUpdates() {},
+    trackLoadProgress() {},
+    earlyThemeUpdateDelays: [0],
+    settledThemeUpdateDelays: [50],
+    startLoadingThemeTracking: () => { loading = true; },
+    stopLoadingThemeTracking: () => { loading = false; },
+    getBrowserHref: target => target?.href ?? '',
+    isPageThemeEligibleHref: href => href.startsWith('https:'),
+    isLoadingThemeFor: () => loading,
+    readBoolPref: (name, fallback) => {
+      assert.equal(name, 'uc.blended-addressbar.periodic-theme-probe.enabled');
+      assert.equal(fallback, false);
+      return enabled;
+    },
+    setInterval: (fn, delay) => {
+      assert.equal(delay, 2000);
+      timers.set(++nextTimer, fn);
+      return nextTimer;
+    },
+    clearInterval: id => timers.delete(id),
+    getBrowserMessageManager: target => target,
+    setFrameScrollProbe: (target, id) => frameChanges.push([target, id]),
+    requestPersistentFrameTheme: () => assert.fail('enabling probing must not request an ordinary frame sample'),
+    sampleRenderedTheme: (target, isCurrent) => checks.push({ target, isCurrent })
+  };
+  const script = read('blended-bar.uc.js');
+  vm.createContext(context);
+  vm.runInContext(script.slice(script.indexOf('  function getPeriodicThemeProbeBrowser('), script.indexOf('  function observePeriodicThemeProbe(')), context);
+  const start = script.indexOf('      onStateChange(browserArg,');
+  const end = script.indexOf('\n    };', start);
+  const { onStateChange } = vm.runInContext(`({${script.slice(start, end)}})`, context);
+  const { syncPeriodicThemeProbe, stopPeriodicThemeProbe } = context;
+  const tick = () => [...timers.values()][0]();
+  const stateChange = (target, flags) => onStateChange(target, { isTopLevel: true }, null, flags);
+
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 0);
+  assert.deepEqual(frameChanges, []);
+  stateChange(browser, STATE_START | STATE_IS_WINDOW);
+  enabled = true;
+  stateChange(browser, STATE_STOP);
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 0, 'a request stop is not the end of the page load');
+  stateChange(browser, STATE_STOP | STATE_IS_WINDOW);
+  delete browser.webProgress.isLoadingDocument;
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 0, 'unknown progress is not a loaded page');
+  browser.webProgress.isLoadingDocument = false;
+  syncPeriodicThemeProbe();
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 1);
+  assert.deepEqual(frameChanges, [[browser, 1]]);
+  tick();
+  assert.equal(checks[0].target, browser);
+  assert.equal(checks[0].isCurrent(), true);
+
+  context.gBrowser.selectedBrowser = other;
+  assert.equal(checks[0].isCurrent(), false);
+  syncPeriodicThemeProbe();
+  assert.deepEqual(frameChanges, [[browser, 1], [browser, 0], [other, 2]]);
+  tick();
+  assert.equal(checks[1].target, other);
+
+  stateChange(other, STATE_START | STATE_IS_WINDOW);
+  assert.equal(timers.size, 0);
+  assert.equal(checks[1].isCurrent(), false);
+  stateChange(other, STATE_STOP | STATE_IS_WINDOW);
+  context.gBrowser.selectedBrowser = browser;
+  browser.webProgress.isLoadingDocument = true;
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 0);
+  browser.webProgress.isLoadingDocument = false;
+  browser.href = 'about:preferences';
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 0);
+  browser.href = 'https://example.com/';
+  focused = false;
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 0);
+  focused = true;
+  context.chromeDoc.hidden = true;
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 0);
+  context.chromeDoc.hidden = false;
+  syncPeriodicThemeProbe();
+  tick();
+  enabled = false;
+  syncPeriodicThemeProbe();
+  assert.equal(timers.size, 0);
+  enabled = true;
+  syncPeriodicThemeProbe();
+  assert.equal(checks[2].isCurrent(), false);
+  stopPeriodicThemeProbe();
+  assert.equal(timers.size, 0);
+});
+
+test('Sine settings expose opt-in color checks and window controls in dedicated sections', () => {
+  const prefs = JSON.parse(read('preferences.json'));
+  const css = read('styles/header-chrome.css');
+  const periodicPref = prefs.find(pref => pref.property === 'uc.blended-addressbar.periodic-theme-probe.enabled');
+  const windowControlsPref = prefs.find(pref => pref.property === 'uc.blended-addressbar.window-controls.hidden');
+
+  assert.deepEqual(prefs.filter(pref => pref.type === 'separator').map(pref => pref.label),
+    ['Page colors', 'Browser frame', 'Toolbar', 'Compact sidebar', 'Loading indicator']);
+  assert.equal(periodicPref?.type, 'checkbox');
+  assert.equal(periodicPref.defaultValue, false);
+  assert.equal(windowControlsPref?.type, 'checkbox');
+  assert.equal(windowControlsPref.defaultValue, false);
+  assert.match(css, /@media \(-moz-bool-pref: "uc\.blended-addressbar\.window-controls\.hidden"\)\s*\{\s*:root\[windowtype="navigator:browser"\][^\{]*\.titlebar-buttonbox-container\s*\{\s*display:\s*none\s*!important/);
+
+  for (const property of ['uc.loadbar.color', 'uc.loadbar.roundedcorner', 'uc.loadbar.shadow']) {
+    assert.ok(!prefs.some(pref => pref.property === property));
+    assert.ok(read('README.md').includes(property));
+  }
 });
 
 test('split-pane and focus-ring treatments are absent from runtime and chrome CSS', () => {
@@ -405,7 +589,7 @@ test('remove frame rounding overrides the effective radius without erasing its c
 
   assert.deepEqual(preference, {
     property: 'uc.blended-addressbar.frame-radius.disabled',
-    label: 'Remove browser frame rounding',
+    label: 'Turn off rounded corners',
     type: 'checkbox',
     defaultValue: false
   });
@@ -680,7 +864,8 @@ test('window controls placement is wired, styled and configurable', () => {
   // On the sidebar the dots follow the sidebar icon color, not the addressbar
   // foreground, and must out-rank the unscoped mono-controls rule.
   const hostedButtons = ':root[data-blended-sidebar-window-controls="true"] #blended-addressbar-sidebar-window-controls > .titlebar-buttonbox-container {';
-  const monoRule = ':root:not([window-modal-open="true"]):not([zen-single-toolbar="true"]) .titlebar-buttonbox-container {';
+  // Upstream 1.8.1 scoped it away from Little Zen with :where(), which adds no specificity.
+  const monoRule = ':root:not([window-modal-open="true"]):not([zen-single-toolbar="true"]):where(:not([zen-little-window])) .titlebar-buttonbox-container {';
   assert.match(cssRuleBlock(css, hostedButtons), /color:\s*var\(--zen-sidebar-themed-icon-fill,\s*var\(--toolbox-textcolor,\s*currentColor\)\)\s*!important/);
   assert.match(cssRuleBlock(css, hostedButtons), /--zen-toolbar-element-bg:\s*color-mix\(in srgb,\s*currentColor 14%,\s*transparent\)\s*!important/);
   assert.match(cssRuleBlock(css, monoRule), /color:\s*var\(--zen-tab-header-foreground,\s*inherit\)\s*!important/);
@@ -793,7 +978,7 @@ test('dual-toolbar compact sidebar covers the addressbar row unless disabled', (
   assert.match(block, /@media \(-moz-platform: macos\)\s*\{[^{]*:not\(\[zen-right-side="true"\]\)[^{]*#titlebar\s*\{[^}]*padding-top:\s*var\(--zen-toolbar-height\)\s*!important/s);
 
   // The full-height sidebar uses the OS window radius as Zen models it.
-  assert.match(cssRuleBlock(css, ':root {'), /--blended-addressbar-native-window-radius:\s*calc\(var\(--zen-border-radius,\s*10px\) \* var\(--zen-squircle-value,\s*1\)\)/);
+  assert.match(cssRuleBlock(css, ':root:where(:not([zen-little-window])) {'), /--blended-addressbar-native-window-radius:\s*calc\(var\(--zen-border-radius,\s*10px\) \* var\(--zen-squircle-value,\s*1\)\)/);
   assert.match(block, /#navigator-toolbox:not\(\[animate="true"\]\) \.zen-toolbar-background\s*\{\s*&,\s*&::before,\s*&::after\s*\{\s*border-radius:\s*var\(--blended-addressbar-native-window-radius\)\s*!important/s);
 });
 
@@ -813,14 +998,14 @@ test('single-toolbar mode frames page content while leaving the sidebar addressb
 
   assert.deepEqual(alwaysVisible, {
     property: 'uc.blended-addressbar.single-toolbar.bookmarks-always-visible',
-    label: 'Always show bookmarks in Only Sidebar',
+    label: 'Keep bookmarks visible in Only Sidebar',
     type: 'checkbox',
     defaultValue: false
   });
   assert.match(singleCss, /:root\[zen-single-toolbar="true"\]/);
   assert.match(singleCss, /--blended-addressbar-bookmarks-height:\s*var\(--zen-toolbar-height,\s*38px\)/);
   assert.match(singleCss, /--blended-addressbar-bookmarks-hide-delay:\s*600ms/);
-  assert.match(singleCss, /:root\[zen-single-toolbar="true"\]:not\(\[customizing\]\)\s+#zen-appcontent-navbar-wrapper:has\(#PersonalToolbar\[collapsed\]\)\s*\{[^}]*min-height:\s*0\s*!important[^}]*height:\s*0\s*!important/s);
+  assert.match(singleCss, /:root\[zen-single-toolbar="true"\]:not\(\[customizing\]\):where\(:not\(\[zen-little-window\]\)\)\s+#zen-appcontent-navbar-wrapper:has\(#PersonalToolbar\[collapsed\]\)\s*\{[^}]*min-height:\s*0\s*!important[^}]*height:\s*0\s*!important/s);
   assert.doesNotMatch(singleCss, /zen-has-bookmarks/);
   assert.match(singleCss, /#zen-appcontent-wrapper\s*\{[^}]*position:\s*relative/s);
   assert.match(singleCss, /&:not\(\[customizing\]\) #zen-appcontent-navbar-wrapper\s*\{[^}]*position:\s*absolute\s*!important[^}]*inset:\s*var\(--blended-addressbar-frame-gap\) 0 auto 0[^}]*background:\s*transparent\s*!important/s);
@@ -930,7 +1115,7 @@ test('window controls follow adaptive header colors in sidebar and addressbar pl
 
 test('visible collapsed macOS sidebar fits compact horizontal window controls above tabs', () => {
   const css = read('style.css');
-  const collapsedControls = /:root:not\(\[zen-single-toolbar="true"\]\):not\(\[zen-sidebar-expanded="true"\]\):not\(\[zen-compact-mode="true"\]\)\s*#nav-bar > \.titlebar-buttonbox-container\s*\{[^}]*position:\s*fixed;[^}]*inset-inline-start:\s*0;[^}]*top:\s*0;[^}]*z-index:\s*10;[^}]*width:\s*var\(--zen-toolbox-max-width,\s*60px\)\s*!important;[^}]*height:\s*42px;[^}]*overflow:\s*visible/s;
+  const collapsedControls = /:root:not\(\[zen-single-toolbar="true"\]\):not\(\[zen-sidebar-expanded="true"\]\):not\(\[zen-compact-mode="true"\]\):where\(:not\(\[zen-little-window\]\)\)\s*#nav-bar > \.titlebar-buttonbox-container\s*\{[^}]*position:\s*fixed;[^}]*inset-inline-start:\s*0;[^}]*top:\s*0;[^}]*z-index:\s*10;[^}]*width:\s*var\(--zen-toolbox-max-width,\s*60px\)\s*!important;[^}]*height:\s*42px;[^}]*overflow:\s*visible/s;
 
   assert.match(css, collapsedControls);
   assert.match(css, /> \.titlebar-buttonbox\s*\{[^}]*appearance:\s*none\s*!important;[^}]*flex-direction:\s*row;[^}]*gap:\s*6px;[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*margin:\s*0\s*!important/s);
@@ -1162,7 +1347,7 @@ test('loadbar modes customize the native Zen loading progress element', () => {
   assert.match(css, /--blended-addressbar-dynamic-loadbar-color:\s*var\(--zen-tab-header-foreground,\s*var\(--blended-addressbar-page-loadbar-foreground,\s*var\(--blended-addressbar-loadbar-static-color,\s*var\(--zen-primary-color\)\)\)\)/);
   assert.match(css, /--blended-addressbar-loadbar-right-radius:\s*0px/);
   assert.match(css, /--blended-addressbar-loadbar-edge-top-offset:\s*0px/);
-  assert.match(css, /@media \(-moz-bool-pref: "uc\.blended-addressbar\.frame-padding\.disabled"\)\s*\{\s*:root:not\(\[zen-single-toolbar="true"\]\)\s*\{[^}]*--blended-addressbar-loadbar-edge-top-offset:\s*var\(--blended-addressbar-loadbar-height,\s*2px\)/s);
+  assert.match(css, /@media \(-moz-bool-pref: "uc\.blended-addressbar\.frame-padding\.disabled"\)\s*\{\s*:root:not\(\[zen-single-toolbar="true"\]\):where\(:not\(\[zen-little-window\]\)\)\s*\{[^}]*--blended-addressbar-loadbar-edge-top-offset:\s*var\(--blended-addressbar-loadbar-height,\s*2px\)/s);
   assert.match(css, /@media \(-moz-bool-pref: "uc\.loadbar\.roundedcorner"\)\s*\{[\s\S]*--blended-addressbar-loadbar-right-radius:\s*var\(--blended-addressbar-loadbar-height,\s*2px\)/);
   assert.match(css, /:root\[data-blended-addressbar-loadbar-focus-color="true"\]\s*\{[^}]*--blended-addressbar-dynamic-loadbar-color:\s*var\(--zen-primary-color\)/);
   assert.match(css, /--blended-addressbar-loadbar-glow-strong-mix:\s*34%/);
@@ -1226,17 +1411,15 @@ test('loadbar modes customize the native Zen loading progress element', () => {
   assert.doesNotMatch(css, /mask-image:\s*linear-gradient\(90deg/);
   assert.match(css, /--blended-addressbar-loadbar-progress:\s*95%/);
   assert.doesNotMatch(css, /uc\.loadbar\.mode", "zen"/);
-  assert.match(css, /:root\[inDOMFullscreen="true"\] #zen-loading-progress-bar/);
-  assert.match(css, /:root\[inDOMFullscreen="true"\] #zen-loading-progress-bar/);
+  assert.match(css, /:root\[inDOMFullscreen="true"\]:where\(:not\(\[zen-little-window\]\)\) #zen-loading-progress-bar/);
   assert.doesNotMatch(css, /\.browserSidebarContainer\.deck-selected::before/);
   assert.match(prefs, /uc\.loadbar\.mode/);
   assert.equal(loadbarModePreference.defaultValue, 'default');
   assert.deepEqual(loadbarModePreference.options.map((option) => option.value), ['default', 'progress', 'glow', 'edge']);
-  assert.deepEqual(loadbarModePreference.options.map((option) => option.label), ['Default', 'Progress bar', 'URL bar glow', 'Window edge']);
+  assert.deepEqual(loadbarModePreference.options.map((option) => option.label), ['Zen default', 'Progress bar', 'URL bar glow', 'Window edge']);
   assert.equal(loadbarColorSourcePreference, undefined);
-  assert.equal(loadbarColorPreference.label, 'Fallback loadbar color');
-  assert.equal(loadbarColorPreference.defaultValue, 'var(--zen-primary-color)');
-  assert.equal(loadbarFocusColorPreference.label, 'Use focus color');
+  assert.equal(loadbarColorPreference, undefined);
+  assert.equal(loadbarFocusColorPreference.label, 'Use Zen’s focus color for custom indicators');
   assert.equal(loadbarFocusColorPreference.type, 'checkbox');
   assert.equal(loadbarFocusColorPreference.defaultValue, true);
   assert.equal(prefsJson.find((pref) => pref.property === 'uc.loadbar.height').defaultValue, '2px');
@@ -1244,12 +1427,12 @@ test('loadbar modes customize the native Zen loading progress element', () => {
   assert.doesNotMatch(prefs, /uc\.loadbar\.color-source/);
   assert.doesNotMatch(prefs, /uc\.loadbar\.position/);
   assert.match(readme, /uc\.loadbar\.mode/);
-  assert.match(readme, /Default keeps Zen's native loader/);
-  assert.match(readme, /uc\.loadbar\.color`: fallback loadbar color when no page or header color is available/);
+  assert.match(readme, /choose Zen default/);
+  assert.match(readme, /uc\.loadbar\.color` \(string\): fallback loading indicator color when no page or header color is available/);
   assert.match(readme, /uc\.loadbar\.focus-color`: use the browser focus color for Progress bar, URL bar glow, and Window edge instead of the header foreground; enabled by default/);
   assert.match(readme, /uc\.loadbar\.height`: loading bar thickness for all custom loadbar styles/);
   assert.match(readme, /uc\.loadbar\.opacity`: loading bar body opacity and glow intensity for all custom loadbar styles/);
-  assert.match(readme, /uc\.loadbar\.roundedcorner`: enable right-side rounded corners for Progress bar, URL bar glow, and Window edge/);
+  assert.match(readme, /uc\.loadbar\.roundedcorner` \(boolean\): enable right-side rounded corners for Progress bar, URL bar glow, and Window edge/);
   assert.doesNotMatch(readme, /uc\.loadbar\.color-source/);
   assert.doesNotMatch(readme, /Sine's built-in None/);
   assert.doesNotMatch(readme, /choose Hidden/);
@@ -1352,18 +1535,18 @@ test('a cached domain fallback paints before fresh sampling on tab selection', a
   const events = [];
   const context = {
     gBrowser: { selectedBrowser: browser }, themeCache: new WeakMap(),
-    stopSampling() {}, getBrowserHref: target => target.currentURI.spec,
+    getBrowserHref: target => target.currentURI.spec,
     isPageThemeEligibleHref: () => true, attachPersistentThemeListener() {}, isZenBoostActive: () => false,
     getCachedTargetTheme: () => theme, getSameHostRetainedTheme: () => null,
     applyResolvedTheme: (_browser, _theme, reason) => { events.push(`apply:${reason}`); return true; },
     isLoadingThemeFor: () => false, getBrowserPageThemeFromChrome: () => null,
     requestPersistentFrameTheme: () => events.push('request'), sampleRenderedTheme: () => events.push('snapshot'),
     getBrowserPageTheme: async () => null, scheduleDelayedThemeFallback: () => events.push('deferred'),
-    samplingIntervalMs: 120, samplingEnabled: false, DEBUG: false
+    DEBUG: false
   };
   vm.createContext(context);
   const script = read('blended-bar.uc.js');
-  vm.runInContext(script.slice(script.indexOf('  async function startSampling('), script.indexOf('  function enterPostLoadSampling(')), context);
+  vm.runInContext(script.slice(script.indexOf('  async function startSampling('), script.indexOf('  async function updateActive(')), context);
   await context.startSampling(browser, { keepCachedTheme: true, reason: 'tab-select' });
   assert.ok(events.indexOf('apply:target-cache') >= 0);
   assert.ok(events.indexOf('apply:target-cache') < events.indexOf('request'));
@@ -1412,16 +1595,89 @@ test('persistent frame bridge samples rendered page pixels and observes theme mu
   assert.match(frame, /content\.addEventListener\('pageshow',\s*rescheduleLoad/);
 });
 
-test('persistent frame bridge does not resample colors while scrolling', () => {
+test('the opted-in frame coalesces scroll checks and samples faster at higher speed', () => {
   const frame = read('frame.js');
+  const listeners = new Map(), timers = new Map(), samples = [];
+  let time = 0, nextTimer = 0, bg = 'rgb(30, 60, 90)';
+  const scrollingElement = { scrollLeft: 0, scrollTop: 0 };
+  const document = {
+    hidden: false, readyState: 'interactive', scrollingElement,
+    addEventListener(type, fn, options) {
+      assert.equal(type, 'scroll');
+      assert.equal(options.capture, true);
+      assert.equal(options.passive, true);
+      listeners.set(type, fn);
+    },
+    removeEventListener(type) { listeners.delete(type); }
+  };
+  const context = {
+    content: {
+      document, location: { href: 'https://example.com/' }, performance: { now: () => time },
+      setTimeout(fn, delay) { timers.set(++nextTimer, { fn, at: time + delay }); return nextTimer; },
+      clearTimeout(id) { timers.delete(id); },
+      addEventListener(type, fn) { listeners.set(type, fn); },
+      removeEventListener(type) { listeners.delete(type); }
+    },
+    MESSAGE_NAME: 'blended-addressbar:persistent-theme',
+    readTopEdgePixel: () => bg,
+    readableForeground: color => color ? 'white' : null,
+    sendAsyncMessage(_name, data) { samples.push({ time, ...data }); }
+  };
+  vm.createContext(context);
+  vm.runInContext(frame.slice(frame.indexOf('    const SCROLL_FAST_INTERVAL_MS'), frame.indexOf('    function debouncedSample(')), context);
+  const scroll = (at, y) => {
+    time = at;
+    scrollingElement.scrollTop = y;
+    listeners.get('scroll')({ target: document });
+  };
+  const run = at => {
+    time = at;
+    for (const [id, timer] of timers) {
+      if (timer.at > time) continue;
+      timers.delete(id);
+      timer.fn();
+    }
+  };
 
-  assert.doesNotMatch(frame, /SCROLL_SAMPLE_MIN_MS/);
-  assert.doesNotMatch(frame, /SCROLL_SETTLE_MS/);
-  assert.doesNotMatch(frame, /scrollSampleRaf/);
-  assert.doesNotMatch(frame, /scrollSettleTimer/);
-  assert.doesNotMatch(frame, /lastScrollSampleAt/);
-  assert.doesNotMatch(frame, /function scheduleScrollSample\(\)/);
-  assert.doesNotMatch(frame, /addEventListener\('scroll'/);
+  assert.equal(listeners.has('scroll'), false);
+  context.content.__blended_addressbar_set_scroll_probe(1);
+  assert.equal(listeners.has('scroll'), false, 'interactive documents must wait for load completion');
+  document.readyState = 'complete';
+  context.content.__blended_addressbar_set_scroll_probe(1);
+  scroll(0, 10);
+  run(0);
+  assert.equal(samples[0].scrollProbeId, 1);
+  bg = 'rgb(90, 60, 30)';
+  scroll(20, 12);
+  assert.equal([...timers.values()][0].at, 100);
+  run(50);
+  assert.equal(samples.length, 1);
+  scroll(55, 190);
+  run(55);
+  assert.equal(samples[1].time, 55);
+  assert.equal(samples[1].bg, bg);
+  scroll(65, 192);
+  run(155);
+  assert.equal(samples.length, 2, 'identical pixel colors are suppressed');
+  bg = null;
+  scroll(180, 400);
+  run(205);
+  assert.equal(samples[2].bg, null);
+  scroll(225, 600);
+  run(305);
+  assert.equal(samples.length, 3, 'snapshot requests use a slower limit');
+  run(330);
+  assert.equal(samples.length, 4, 'the final scroll position is sampled');
+  scroll(345, 900);
+  context.content.__blended_addressbar_set_scroll_probe(0);
+  assert.equal(timers.size, 0);
+  assert.equal(listeners.has('scroll'), false);
+
+  context.content.__blended_addressbar_set_scroll_probe(2);
+  scroll(350, 950);
+  listeners.get('pagehide')({ target: document });
+  assert.equal(timers.size, 0);
+  assert.equal(listeners.has('scroll'), false);
 });
 
 test('uncached tab switches skip initial neutral flash and delay neutral fallback after lookup misses', () => {
@@ -1557,7 +1813,7 @@ test('internal browser pages use a translucent page-canvas header instead of sta
   assert.match(script, /source:\s*'internal-page'/);
   assert.match(script, /function applyInternalPageTheme\(browser,\s*reason = 'internal-page'\)/);
   assert.match(script, /lastAppliedTheme\?\.source === 'internal-page' && lastAppliedTheme\?\.href === href \? lastAppliedTheme : null/);
-  assert.match(script, /const key = getThemeKey\(theme\);\s*if \(key === lastThemeKey\) \{\s*lastAppliedTheme = theme;\s*return true;\s*\}/);
+  assert.match(script, /const key = `internal\|\$\{getThemeKey\(theme\)\}`;\s*if \(key === lastThemeKey\) \{\s*lastAppliedTheme = theme;\s*return true;\s*\}/);
   assert.match(script, /setVar\(theme\.bg,\s*theme\.fg\)/);
   assert.match(script, /if \(!isPageThemeEligibleHref\(expectedHref\)\) \{\s*if \(applyInternalPageTheme\(browser,\s*'internal-page'\)\) return;\s*clearAdaptivePageTheme\('ineligible-url'\);\s*return;\s*\}/s);
   assert.match(script, /function clearAdaptivePageTheme\(reason = 'ineligible-url'\)/);
@@ -1566,6 +1822,64 @@ test('internal browser pages use a translucent page-canvas header instead of sta
   assert.match(script, /clearWindowTintBackground\(\)/);
   assert.match(script, /removeProperty\('--blended-addressbar-frame-background'\)/);
   assert.match(script, /setPageLoadbarColors\(null\)/);
+});
+
+test('preferences headers use the exact reference palette in both system modes', () => {
+  const script = read('blended-bar.uc.js');
+  let dark = false;
+  const context = {
+    window: { matchMedia: query => {
+      assert.equal(query, '(-moz-system-dark-theme)');
+      return { matches: dark };
+    } },
+    getBrowserHref: browser => browser.href,
+    getChromeContrastFallbackTheme: () => ({ bg: 'rgb(128, 128, 128)', fg: 'black' }),
+    parseCssRgb: () => null,
+    internalPageHeaderOpacity: 0.72,
+    getReadableForeground: (_bg, candidates) => candidates[0]
+  };
+  vm.createContext(context);
+  vm.runInContext(script.slice(script.indexOf('  function isInternalPageThemeHref('), script.indexOf('  function clearAdaptivePageTheme(')), context);
+  const pick = href => context.getInternalPageTheme({ href });
+
+  assert.equal(pick('about:preferences').bg, '#FBFBFE');
+  assert.equal(pick('about:preferences#sync').fg, '#272727');
+  dark = true;
+  assert.equal(pick('about:preferences#sineMods').bg, '#282828');
+  assert.equal(pick('about:preferences#privacy').fg, '#DEDEDE');
+  assert.equal(pick('about:addons').bg, 'color-mix(in srgb, rgb(128, 128, 128) 72%, transparent)');
+  assert.equal(pick('about:preferences-extra').bg, 'color-mix(in srgb, rgb(128, 128, 128) 72%, transparent)');
+  assert.equal(pick('https://example.com/'), null);
+});
+
+test('equal settings and website colors still switch the window tint', () => {
+  const script = read('blended-bar.uc.js');
+  const theme = { bg: '#FBFBFE', fg: '#272727' };
+  const browser = { href: 'about:preferences' };
+  const events = [];
+  const context = {
+    chromeDoc: { documentElement: { style: { removeProperty() {} } } },
+    themeApplyState: {},
+    lastAppliedTheme: { ...theme, source: 'pixel-top-edge' },
+    lastThemeKey: '#FBFBFE|#272727',
+    getThemeKey: () => '#FBFBFE|#272727',
+    getBrowserHref: target => target.href,
+    getInternalPageTheme: () => ({ ...theme, source: 'internal-page' }),
+    clearPendingThemeCandidate() {}, clearDelayedThemeFallback() {},
+    resetThemeArbitration() {}, clearWindowTintBackground() {},
+    setVar() {}, setPageLoadbarColors() {}, setThemeDebugAttributes() {}, cacheTheme() {},
+    restoreNativeZenTheme: () => events.push('restore'),
+    applyTheme: () => events.push('apply')
+  };
+  vm.createContext(context);
+  vm.runInContext(script.slice(script.indexOf('  function applyInternalPageTheme('), script.indexOf('  function applyHeaderOnlyTheme(')), context);
+  vm.runInContext(script.slice(script.indexOf('  function applyThemeCandidateNow('), script.indexOf('  function queueStableThemeCandidate(')), context);
+
+  context.applyInternalPageTheme(browser);
+  context.applyInternalPageTheme(browser);
+  browser.href = 'https://example.com/';
+  context.applyThemeCandidateNow(browser, theme, 'tab-select', browser.href, { confidence: 8 });
+  assert.deepEqual(events, ['restore', 'apply']);
 });
 
 test('unknown page colors use a translucent neutral header without native window tint', () => {
@@ -1594,7 +1908,7 @@ test('adaptive foreground feeds only Zen omnibox input text color', () => {
   assert.match(inputBoxBlock, /--input-color:\s*var\(--zen-tab-header-foreground,\s*currentColor\)/);
   assert.match(inputBoxBlock, /color:\s*var\(--zen-tab-header-foreground,\s*inherit\)/);
   // The native field and split-pane fields share one slightly smaller URL text size.
-  assert.match(cssRuleBlock(css, ':root {'), /--blended-addressbar-url-font-size:\s*calc\(1em - 1px\)/);
+  assert.match(cssRuleBlock(css, ':root:where(:not([zen-little-window])) {'), /--blended-addressbar-url-font-size:\s*calc\(1em - 1px\)/);
   assert.match(inputBoxBlock, /font-size:\s*var\(--blended-addressbar-url-font-size\)/);
   assert.match(cssRuleBlock(css, '.blended-addressbar-pane-address {'), /font-size:\s*var\(--blended-addressbar-url-font-size\)\s*!important/);
   // Sine loads mods as user sheets; Zen's `#urlbar:not([breakout-extend]) .urlbar-input`
@@ -1602,6 +1916,8 @@ test('adaptive foreground feeds only Zen omnibox input text color', () => {
   const inputBlock = cssRuleBlock(css, '#urlbar:not([zen-floating-urlbar="true"]) #urlbar-input {');
   assert.match(inputBlock, /color:\s*var\(--zen-tab-header-foreground,\s*var\(--toolbar-field-text-color,\s*inherit\)\)\s*!important/);
   assert.match(inputBlock, /--input-color:\s*var\(--zen-tab-header-foreground,\s*currentColor\)/);
+  assert.match(inputBoxBlock, /--toolbar-field-text-color:\s*var\(--zen-tab-header-foreground,\s*currentColor\)/);
+  assert.doesNotMatch(inputBoxBlock, /color:\s*var\(--zen-tab-header-foreground,\s*inherit\)\s*!important/);
   assert.match(css, /#urlbar:not\(\[zen-floating-urlbar="true"\]\):is\(\[focused\],\s*\[open\],\s*\[breakout-extend="true"\]\) #urlbar-input\s*\{[^}]*color:\s*FieldText\s*!important[^}]*--input-color:\s*FieldText/s);
   assert.match(css, /#urlbar:not\(\[zen-floating-urlbar="true"\]\)\[breakout\]\[breakout-extend\]\s*\{[^}]*top:\s*2px\s*!important/s);
   assert.match(css, /#urlbar:not\(\[zen-floating-urlbar="true"\]\)\[breakout\]\[breakout-extend\]\s*>\s*\.urlbar-input-container\s*\{[^}]*height:\s*calc\(var\(--urlbar-container-height\) - 10px\)\s*!important/s);
@@ -1645,8 +1961,20 @@ test('adaptive foreground feeds only Zen omnibox input text color', () => {
   assert.doesNotMatch(css, /#nav-bar-customization-target > :not\(#urlbar-container\),/);
 });
 
+test('translation icon and active language badge follow the idle address bar foreground', () => {
+  const css = read('styles/header-chrome.css');
+  const idleUrlbar = '#urlbar:not([zen-floating-urlbar="true"], [focused], [open], [breakout-extend="true"])';
+  const icon = cssRuleBlock(css, `${idleUrlbar} #translations-button > #translations-button-icon`);
+  const badge = cssRuleBlock(css, `${idleUrlbar} #translations-button[translationsactive] > #translations-button-locale`);
+
+  assert.match(icon, /color:\s*var\(--zen-tab-header-foreground,\s*inherit\)\s*!important/);
+  assert.match(icon, /fill:\s*currentColor\s*!important/);
+  assert.match(badge, /color:\s*var\(--zen-tab-header-foreground,\s*inherit\)\s*!important/);
+  assert.match(badge, /background-color:\s*color-mix\(in srgb,\s*currentColor [\d.]+%,\s*transparent\)\s*!important/);
+});
+
 test('non-boost site properties icon follows adaptive header colors while boost keeps native coloring', () => {
-  const css = readStyleWithImports();
+  const css = read('style.css');
   const nonBoostButtonBlock = cssRuleBlock(css, '#zen-site-data-icon-button:not([boosting])');
 
   assert.match(nonBoostButtonBlock, /color:\s*var\(--zen-tab-header-foreground,\s*currentColor\)\s*!important/);
@@ -1671,7 +1999,7 @@ test('bookmark toolbar popups use native colors and keep compact corners', () =>
   const folderButtonBlock = cssRuleBlock(css, '#PersonalToolbar #PlacesToolbarItems > toolbarbutton.bookmark-item');
 
   assert.match(css, /--blended-addressbar-bookmark-popup-radius:\s*8px/);
-  assert.match(css, /(?:^|\n)menupopup\[placespopup="true"\]\s*\{/);
+  assert.match(css, /(?:^|\n):where\(:root:not\(\[zen-little-window\]\)\) menupopup\[placespopup="true"\]\s*\{/);
   assert.doesNotMatch(css, /#PersonalToolbar toolbarbutton\.bookmark-item\s*>\s*menupopup(?:\.toolbar-menupopup)?\[placespopup="true"\]/);
   assert.match(popupBlock, /background:\s*Menu\s*!important/);
   assert.match(popupBlock, /--panel-background:\s*Menu\s*!important/);
@@ -1706,7 +2034,7 @@ test('addressbar and bookmarks separator can be collapsed to one visible line', 
   const separatorPreference = prefsJson.find((pref) => pref.property === 'uc.blended-addressbar.addressbar-bookmarks-separator.disabled');
 
   assert.equal(separatorPreference.type, 'checkbox');
-  assert.equal(separatorPreference.label, 'Remove addressbar/bookmarks separator');
+  assert.equal(separatorPreference.label, 'Hide the bookmarks divider');
   assert.match(css, /--blended-addressbar-toolbar-separator-shadow:\s*0 -1px 0 0 inset rgba\(128,\s*128,\s*128,\s*0\.09\)/);
   assert.match(css, /#nav-bar\s*\{[\s\S]*box-shadow:\s*var\(--blended-addressbar-toolbar-separator-shadow\)/);
   assert.match(css, /#nav-bar:not\(\[hidden\]\):not\(\[collapsed="true"\]\) \+ #PersonalToolbar:not\(\[hidden\]\):not\(\[collapsed="true"\]\)\s*\{[\s\S]*box-shadow:\s*var\(--blended-addressbar-toolbar-separator-shadow\)/);
@@ -1742,7 +2070,7 @@ test('frame highlight overlays are added once per frame and ignore missing frame
 
 test('selected split panes use a click-through inset accent instead of the native outline', () => {
   const css = read('style.css');
-  const selector = ':root:not([inDOMFullscreen="true"]) #tabbrowser-tabpanels[zen-split-view="true"] > .browserSidebarContainer[zen-split="true"].deck-selected:not(.zen-glance-overlay)';
+  const selector = ':root:not([inDOMFullscreen="true"]):where(:not([zen-little-window])) #tabbrowser-tabpanels[zen-split-view="true"] > .browserSidebarContainer[zen-split="true"].deck-selected:not(.zen-glance-overlay)';
   const rule = css.slice(css.indexOf(selector));
   assert.ok(css.includes(selector));
   assert.match(rule, /outline: none !important;/);
@@ -1968,6 +2296,22 @@ test('pane sampling replaces in-flight requests after same-document navigation',
   assert.equal(applied[0].bg, 'blue');
   assert.equal(applied[0].source, 'pixel-top-edge');
   assert.equal(context.renderedSampleRequests.size, 0);
+
+  const canceledSample = context.sampleRenderedTheme(browser, () => false);
+  pending[2]({ href: browser.currentURI.spec, bg: 'green' });
+  await canceledSample;
+  assert.equal(applied.length, 1);
+  assert.equal(context.renderedSampleRequests.size, 0);
+
+  let probeCurrent = true;
+  const oldProbe = context.sampleRenderedTheme(browser, () => probeCurrent);
+  probeCurrent = false;
+  const loadingSample = context.sampleRenderedTheme(browser);
+  assert.equal(pending.length, 5, 'a canceled periodic probe must not block a normal sample on reload');
+  pending[3]({ href: browser.currentURI.spec, bg: 'green' });
+  pending[4]({ href: browser.currentURI.spec, bg: 'orange' });
+  await Promise.all([oldProbe, loadingSample]);
+  assert.equal(applied.at(-1).bg, 'orange');
 });
 
 test('native split editor placement fits the viewport and reserves room for its dropdown', () => {
@@ -1980,6 +2324,52 @@ test('native split editor placement fits the viewport and reserves room for its 
   assert.equal(getEditorPlacement({ left: 20, top: 400, width: 400, height: 36 }, 1000, 550, 80).resultsHeight, 54);
   assert.equal(getEditorPlacement({ left: -20, top: 4, width: 1200, height: 36 }, 800, 600).width, 784);
   assert.equal(getEditorPlacement({ left: 0, top: 680, width: 400, height: 36 }, 1000, 700).resultsHeight, 0);
+});
+
+test('split rows attach before Zen gives the pane containers a width', () => {
+  const panes = Array.from({ length: 2 }, () => ({
+    getBoundingClientRect: () => ({ width: 0 })
+  }));
+  const bars = new Map();
+  const attrs = new Map();
+  const script = read('blended-bar.uc.js');
+  const start = script.indexOf('  function refreshSplitAddressbars()');
+  const end = script.indexOf('  function scheduleSplitAddressbars()', start);
+  const context = {
+    addressbarEnhancementsDisposed: false,
+    splitRefreshTimer: 1,
+    splitEditorResizeObserver: null,
+    chromeDoc: {
+      documentElement: {
+        getAttribute: name => attrs.get(name),
+        hasAttribute: name => attrs.has(name),
+        toggleAttribute: (name, enabled) => enabled ? attrs.set(name, '') : attrs.delete(name)
+      },
+      getElementById: () => null
+    },
+    gBrowser: {
+      tabpanels: {
+        getAttribute: name => name === 'zen-split-view' ? 'true' : null,
+        querySelectorAll: () => panes
+      },
+      getTabForBrowser: () => null
+    },
+    splitAddressbars: {
+      bars,
+      sync(containers) {
+        bars.clear();
+        for (const pane of containers) bars.set(pane, {});
+        return [];
+      }
+    },
+    loadbarStates: new Map(),
+    captureSplitAddressAppearance() {},
+    positionSplitEditor() {},
+    renderLoadProgress() {}
+  };
+  vm.runInNewContext(script.slice(start, end) + '\nrefreshSplitAddressbars();', context);
+  assert.deepEqual([...bars.keys()], panes);
+  assert.equal(attrs.has('data-blended-split-bars'), true);
 });
 
 test('native editor follows the selected split and restores native placement outside split view', () => {
