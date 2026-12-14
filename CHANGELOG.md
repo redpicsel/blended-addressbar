@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.8.7.1 - 2026-12-14
+
+- Merge upstream kkugot/blended-addressbar up to 1.8.7: Little Zen support, adaptive Translation colors, optional periodic color checks, a switch to hide the window controls, regrouped Sine settings, opaque settings-page colors and the Zen 1.26b Split View fix. Entries 1.8.0 to 1.8.7 and 1.7.28 (upstream) below come from upstream; 1.7.28 to 1.7.37 are this fork's releases.
+- Keep this fork's changes on top: compact sidebar over the toolbar with its window controls, find bar placement, Essentials spacing, acrylic sidebar, URL text size and Zen's native loader as the default. Little Zen windows skip the window-controls move, like upstream's other sidebar features.
+
+## 1.8.7 - 2026-12-13
+
+- Keep an address bar attached to each Split View pane in Zen 1.26b when the panes are temporarily hidden during layout.
+
+## 1.8.6 - 2026-12-06
+
+- Start optional periodic and scroll color checks after the full page load. Keep the existing loading-time color updates independent of the setting.
+
+## 1.8.5 - 2026-12-06
+
+- Match the settings address bar to the reference colors for light and dark system appearances.
+
+## 1.8.4 - 2026-12-05
+
+- Use the system canvas and text colors for an opaque address bar on browser settings pages.
+
+## 1.8.3 - 2026-12-05
+
+- Add optional color checks for the active page after it loads. Checks run every two seconds at rest and speed up with scrolling. They are off by default and pause when the browser window loses focus.
+- Add a switch to hide the close, minimize, and maximize buttons.
+- Group Sine settings by what they change and move three rarely used loading-indicator options to `about:config`.
+
+## 1.8.2 - 2026-12-04
+
+- Match the Translation icon and active language badge to the adaptive address bar colors.
+
+## 1.8.1 - 2026-12-03
+
+- Blend Little Zen's toolbar and window controls with the page, keep its native spacing, align the URL left, and make the top strip and idle addressbar draggable.
+- Smooth Little Zen's monochrome window controls on macOS.
+- Match the outlined address field and the transparent Open in Space button in Little Zen. Both use the same height and adapt to the toolbar color.
+
+## 1.8.0 - 2026-11-23
+
+- Reuse cached page colors across URLs in the same first path segment, or fall back to the most recently used color from the same origin. Fresh page colors replace these temporary colors.
+
+## 1.7.28 (upstream) - 2026-11-23
+
+- Restore adaptive URL text contrast when Zen applies its own address bar colors.
+
 ## 1.7.37 - 2026-11-30
 
 - Reuse cached page colors across URLs in the same first path segment, or fall back to the most recently used color from the same origin. Fresh page colors replace these temporary colors, and a cached color now applies right away on tab switch. Ported from upstream kkugot/blended-addressbar 1.8.0 (`b34745c`); upstream's 1.7.28 text-contrast fix was already covered here by 1.7.28.

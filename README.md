@@ -1,81 +1,110 @@
 # Blended Addressbar
 
-Blended Addressbar is a Zen Browser mod that adds a compact, page-aware browser frame to Zen's Only Sidebar, Sidebar and Top Toolbar, and Collapsed Sidebar layouts. Dual-toolbar layouts also blend the addressbar with the active page.
+Blended Addressbar is a Zen Browser mod that matches the top toolbar to the active page and lets you adjust the page frame, window tint, and loading indicator.
 
-![Blended Addressbar preview](https://raw.githubusercontent.com/redpicsel/blended-addressbar/main/marketplace-preview.png)
-
-## Features
-
-- Addressbar colors that follow the active page in dual-toolbar layouts, with matching text and icon contrast.
-- Optional window tint with adjustable strength.
-- A browser frame with adjustable corner radius, spacing, and shadow strength. Corner shape follows Zen's settings.
-- Split view with a 1.5pt inset focus ring in Zen's accent color. The page and ring share squircle clipping, with rounded outer corners and square divider corners.
-- Browser sidebars share the panes’ outer-corner clipping, with a passive inner highlight in split view and no thick active-pane border. In single-tab dual-toolbar mode, the sidebar has a full-height column; the addressbar and bookmarks stay above the webpage. Native compact toolbar autohide is preserved.
-- A bookmarks bar in Only Sidebar mode that appears on hover or stays visible.
-- Compact address and reload/stop controls above each dual-toolbar split pane, with independent colors and loading glow. The shared toolbar and bookmarks row are hidden during split view.
-- Three loading indicators: Progress bar, URL bar glow, and Window edge. You can also keep Zen's native loader.
+![Zen’s top toolbar blends into lavender on Wade and Leta, magenta on DEUX, and black on Hot Lunch](blended-addressbar-demo.png)
 
 ## Installation
 
 1. Install [Sine](https://github.com/CosmoCreeper/Sine#installation) and restart Zen.
 2. In Sine settings, install the mod from the repository `redpicsel/blended-addressbar`.
-3. Enable **Blended Addressbar** and open its settings to adjust the frame, window tint, and loading indicator.
+3. Enable **Blended Addressbar** and open its settings in Sine.
+
+## What you can change
+
+- **Page colors** — The top toolbar follows the active page's color, with text and icons adjusted for contrast. Enable window tint and set its strength, or turn on periodic color checks for the selected page.
+- **Page frame** — Adjust the corner radius, gaps, and shadow around pages. Split panes have square inner corners and a highlight around the active pane.
+- **Loading indicator** — Choose a progress bar, URL bar glow, window-edge indicator, or Zen's native indicator. Set the color behavior, thickness, and opacity. This fork defaults to Zen's native indicator; URL bar glow can use a color shift.
+- **Toolbar and bookmarks** — Hide the window controls or bookmarks divider. In Only Sidebar, show bookmarks on hover or keep them visible.
+- **Compact sidebar** (this fork) — With only the sidebar auto-hidden, the floating sidebar covers the full window height with the window's corner radius. On macOS it also holds the window controls, and with Zen's acrylic sidebar its background is lighter so the blur shows. See [Compact sidebar](#compact-sidebar).
+- **Split view** — Each pane has its own address bar. In Sidebar and Top Toolbar, the mod matches each row to its page color. See [Split view](#split-view).
+
+Only Sidebar keeps Zen's native sidebar addressbar. The page frame, optional window tint, and loading indicators are available there too.
+
+See the [preference reference](#preference-reference) for defaults and `about:config` keys.
+
+## Screenshots
+
+Captured in Zen on macOS with Blended Addressbar enabled.
+
+### Loading indicators
+
+Each indicator was captured while the same test page was loading.
+
+![URL bar glow under the address, Progress bar across the top of the window, and Window edge above the page frame](docs/screenshots/loading-indicators.png)
+
+### Window controls and frame
+
+![macOS window controls shown and hidden, and the page frame with rounded spaced edges and square flush edges](docs/screenshots/window-settings.png)
+
+### Only Sidebar
+
+![Page-colored window tint and a rounded page frame in Zen’s Only Sidebar layout](docs/screenshots/only-sidebar.webp)
 
 ## Compatibility
 
-Supported Zen layouts: **Only Sidebar**, **Sidebar and Top Toolbar**, and **Collapsed Sidebar**. Only Sidebar keeps Zen's native sidebar addressbar while the frame, window tint, split view, compact mode, and loading bar remain supported. Visual validation is still recommended after Zen updates because browser chrome selectors can change.
+The mod supports **Only Sidebar**, **Sidebar and Top Toolbar**, and **Collapsed Sidebar** layouts. Check the appearance after Zen updates because browser chrome selectors can change between releases.
 
-## Split addresses
+Little Zen blends the toolbar and window controls with the page, keeps the native frame and loading indicator, and aligns the URL to the left. Drag the top strip or the idle addressbar to move the window.
 
-In dual-toolbar layouts, each split pane shows a field styled like the native addressbar, with copy URL, site settings/extensions and reload/stop controls. Click the address, or focus it with Tab and press Enter, to select that pane and open Zen’s real editor over the field. Cmd/Ctrl+L opens that same editor over the selected pane. Suggestions, paste, selection and navigation remain native. Hover to see the full URL. Reload/stop controls its own pane without changing the selected tab.
+### Split view
 
-Page and system light/dark changes update all visible split fields without switching tabs.
+In Sidebar and Top Toolbar, each split pane has an address field with copy URL, site settings/extensions, and reload/stop controls. Click the field, or focus it with Tab and press Enter, to select the pane and open Zen's native editor. Cmd/Ctrl+L opens the editor for the selected pane. Hover over the field to see the full URL. Reload/stop acts on its own pane.
 
-These rows share the page’s clipping boundary and reserve the native field height plus 6px above the page. The original collapsed addressbar is hidden while split fields are active; its DOM stays in place and its editor is positioned over the selected field. The shared toolbar row and bookmarks toolbar are hidden in this mode, even when bookmarks are set to always show. Both return on exit without changing Zen’s settings. Rows are removed outside split view, in Only Sidebar, and in fullscreen; Glance overlays are excluded.
+The shared toolbar and bookmarks row are hidden while these fields are active and return when leaving split view. Only Sidebar uses Zen’s built-in split toolbars in Zen 1.26b. The mod’s per-pane rows are hidden in fullscreen and excluded from Glance overlays. Reduced-motion settings disable the split focus transitions.
 
-## Preferences
+![Zen 1.26b on macOS with Django and Rust open side by side, each with its own address bar](docs/screenshots/split-view-zen-1.26b.png)
 
-Change these settings in Sine. The preference names below also identify them in `about:config`.
+## Preference reference
 
-### Window tint
+These settings are available in Sine. The names below identify them in `about:config`.
 
-- `uc.blended-addressbar.window-tint.enabled`: tint the browser window with active page colors while preserving Zen's existing icon and text colors.
-- `uc.blended-addressbar.window-tint.strength`: tint strength as a percentage from `0` to `100`; defaults to `25`.
+### Page colors
 
-Page colors are remembered in memory while browsing. A page can temporarily use a cached color from the same first path segment, or the most recently used color from the same origin, until a fresh sample arrives. Colors are not saved across browser restarts.
+- `uc.blended-addressbar.periodic-theme-probe.enabled`: recheck the selected, loaded page's rendered color every two seconds at rest and faster while scrolling. Checks pause when the window loses focus. Off by default.
+- `uc.blended-addressbar.window-tint.enabled`: tint the browser window with active page colors while preserving Zen's existing icon and text colors. Off by default.
+- `uc.blended-addressbar.window-tint.strength`: tint strength from `0` to `100` percent. Defaults to `25`.
 
-### Split focus
-
-The active pane’s inset highlight appears over 260ms and disappears over 90ms. System reduced-motion settings disable these transitions.
+Page colors are remembered in memory while browsing. A cached color from the same first path segment, or the most recently used color from the same origin, can appear until a fresh sample arrives. Colors are not saved across browser restarts.
 
 ### Browser frame
 
-Corner shape follows Zen's `layout.css.corner-shape.enabled` setting and `--zen-squircle-value`. The mod controls the radius. Split-page clipping uses Zen's curvature value, and the focus ring inherits the page's shape.
+Corner shape follows Zen's `layout.css.corner-shape.enabled` setting and `--zen-squircle-value`. The mod controls the radius.
 
-- `uc.blended-addressbar.frame-radius`: outer browser frame corner radius as a CSS length, such as `8px` or `0`. Defaults to `14px`.
-- `uc.blended-addressbar.frame-radius.disabled`: remove browser frame rounding without changing the configured radius; disabled by default.
-- `uc.blended-addressbar.frame-gap`: spacing around the browser frame, between split panes and beside an open sidebar, as a CSS length such as `5px` or `0`. Defaults to `var(--zen-element-separation)`, following Zen’s native spacing. Explicit saved values are preserved.
-- `uc.blended-addressbar.frame-padding.disabled`: remove the browser frame padding and the visible split/sidebar gaps. Resize handles retain a small invisible hit area.
-- `uc.blended-addressbar.addressbar-bookmarks-separator.disabled`: remove the separator between the addressbar and visible bookmarks bar; in Only Sidebar, remove the bookmarks bar's bottom separator.
-- `uc.blended-addressbar.single-toolbar.bookmarks-always-visible`: keep bookmarks visible in Only Sidebar instead of revealing them on top-edge hover; disabled by default.
+- `uc.blended-addressbar.frame-radius`: outer corner radius as a CSS length, such as `8px` or `0`. Defaults to `14px`.
+- `uc.blended-addressbar.frame-radius.disabled`: remove browser frame rounding without changing the configured radius. Off by default.
+- `uc.blended-addressbar.frame-gap`: spacing around pages, between split panes, and beside an open sidebar, as a CSS length. Defaults to `var(--zen-element-separation)`, following Zen's spacing.
+- `uc.blended-addressbar.frame-padding.disabled`: remove frame padding and visible split/sidebar gaps. Resize handles retain a small invisible hit area.
+- `uc.blended-addressbar.frame-shadow`: choose standard, minimal, or medium.
+
+### Toolbar
+
+- `uc.blended-addressbar.window-controls.hidden`: hide the close, minimize, and maximize buttons. Off by default.
+- `uc.blended-addressbar.addressbar-bookmarks-separator.disabled`: hide the divider between the addressbar and bookmarks, or the bottom bookmarks divider in Only Sidebar.
+- `uc.blended-addressbar.single-toolbar.bookmarks-always-visible`: keep bookmarks visible in Only Sidebar instead of revealing them on top-edge hover. Off by default.
+
+### Compact sidebar
+
+These settings come from this fork.
+
 - `uc.blended-addressbar.compact-sidebar-over-toolbar.disabled`: in compact mode with only the sidebar hidden, keep Zen's floating sidebar below the addressbar. By default it spans the full window height and covers the addressbar row; on macOS its content starts below the window controls. Disabled by default.
 - `uc.blended-addressbar.compact-sidebar-window-controls.disabled`: on macOS, keep the window controls in the addressbar row while the full-height compact sidebar is in use. By default they move to the top of the sidebar and appear only with it. Disabled by default; has no effect when the sidebar stays below the addressbar.
-- `uc.blended-addressbar.frame-shadow`: choose the browser frame shadow preset: standard, minimal, or medium. Minimal adds a 0.5pt white inner highlight and a black outer shadow, both at 15% opacity, with a 0.5pt outer edge.
 
 To blur the page behind the compact sidebar, enable Zen's `zen.theme.acrylic-sidebar` in `about:config`. The mod then lightens the sidebar's background layers (75% opaque instead of Zen's ~92%) so the blur is visible while text stays readable over white pages.
 
 ### Loading indicator
 
-- `uc.loadbar.mode`: choose Default, Progress bar, URL bar glow, or Window edge. Default keeps Zen's native loader and is the default.
-- `uc.loadbar.color`: fallback loadbar color when no page or header color is available.
+- `uc.loadbar.mode`: choose Zen default, Progress bar, URL bar glow, or Window edge. This fork defaults to Zen default, Zen's native loader.
 - `uc.loadbar.focus-color`: use the browser focus color for Progress bar, URL bar glow, and Window edge instead of the header foreground; enabled by default.
-- `uc.loadbar.iridescent`: add a subtle color shift to the moving URL bar glow; disabled by default. System reduced-motion settings disable the animation and progress transitions.
+- `uc.loadbar.iridescent`: add a color shift to URL bar glow. Off by default. Reduced-motion settings disable the animation and progress transitions.
 - `uc.loadbar.height`: loading bar thickness for all custom loadbar styles.
 - `uc.loadbar.opacity`: loading bar body opacity and glow intensity for all custom loadbar styles.
-- `uc.loadbar.roundedcorner`: enable right-side rounded corners for Progress bar, URL bar glow, and Window edge.
-- `uc.loadbar.shadow`: enable shadow for Progress bar and Window edge.
 
-URL bar glow adds a soft gradient across the whole field, a moving bright tip and a gently breathing progress line while loading. Rendered page colors update as they paint during loading. Reduced-motion settings disable the breathing animation. It follows each browser’s loading progress, with an estimate when progress is unavailable and a short completion fade. It uses the existing focus color setting, or the local header foreground when that setting is off.
+Advanced options in `about:config`:
+
+- `uc.loadbar.color` (string): fallback loading indicator color when no page or header color is available.
+- `uc.loadbar.roundedcorner` (boolean): enable right-side rounded corners for Progress bar, URL bar glow, and Window edge.
+- `uc.loadbar.shadow` (boolean): enable shadow for Progress bar and Window edge.
 
 ## Feedback
 
@@ -88,6 +117,8 @@ URL bar glow adds a soft gradient across the whole field, a moving bright tip an
 ## Credits
 
 This repository is a fork of [kkugot/blended-addressbar](https://github.com/kkugot/blended-addressbar) by Kostiantyn Kugot.
+
+The cover shows [Wade and Leta](https://wadeandleta.com/), [DEUX](https://www.eatdeux.com/products/birthday-cake), and [Hot Lunch](https://hotlunch.co/).
 
 The sampler adapts ideas from [caezium/zen-page-tint](https://github.com/caezium/zen-page-tint), especially the `requestAnimationFrame` scheduling pattern, persistent content sampler, and bounded page-color cache.
 
